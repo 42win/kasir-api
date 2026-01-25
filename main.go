@@ -19,10 +19,30 @@ var produk = []Produk{
 }
 
 func main(){
-	//localhost:9090/api/produk
+	// GET localhost:9090/api/produk
+	// POST localhost:9090/api/produk
 	http.HandleFunc("/api/produk", func(w http.ResponseWriter, r *http.Request){
-		w.Header().Set("Contet-Type", "application/json")
-		json.NewEncoder(w).Encode(produk)
+		if r.Method == "GET" {
+			w.Header().Set("Content-Type", "application/json")
+			json.NewEncoder(w).Encode(produk)
+		} else if r.Method == "POST" {
+			// baca data dari request
+			var produkBaru Produk 
+			if err := json.NewDecoder(r.Body).Decode(&produkBaru); 
+			err != nil {
+				http.Error(w, fmt.Sprintf("Invalid request: %v", err), http.StatusBadRequest)
+				return
+			}
+			
+			// input data kedalam variabel produk
+			produkBaru.ID = len(produk) + 1
+			produk = append(produk, produkBaru)
+			
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusCreated) //201
+			json.NewEncoder(w).Encode(produkBaru)
+		}
+		
 	})
 
 	//localhost:9090/health
