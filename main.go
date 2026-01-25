@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"os"
 	"strconv"
 	"strings"
 )
@@ -69,9 +70,8 @@ func updateProduk(w http.ResponseWriter, r *http.Request) {
 			json.NewEncoder(w).Encode(updateProduk)
 			return
 		}
-
-		http.Error(w, "Produk Belum Ada", http.StatusNotFound)
 	}
+	http.Error(w, "Produk Belum Ada", http.StatusNotFound)
 }
 
 func deleteProduk(w http.ResponseWriter, r *http.Request) {
@@ -148,9 +148,15 @@ func main() {
 		})
 	})
 
-	fmt.Println("Server running di localhost:9090")
-	err := http.ListenAndServe(":9090", nil)
-	if err != nil {
-		fmt.Println("Gagal running server")
+	// ✅ Zeabur: ambil port dari env PORT, bind ke 0.0.0.0
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "9090" // fallback local
+	}
+	addr := "0.0.0.0:" + port
+
+	fmt.Println("Server running di", addr)
+	if err := http.ListenAndServe(addr, nil); err != nil {
+		fmt.Println("Gagal running server:", err)
 	}
 }
