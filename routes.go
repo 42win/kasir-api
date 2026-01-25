@@ -28,6 +28,26 @@ func registerRoutes() {
 		}
 	})
 
+	// /api/categories/{id}
+	http.HandleFunc("/api/categories/", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == "GET" {
+			getCategoryByID(w, r)
+		} else if r.Method == "PUT" {
+			updateCategory(w, r)
+		} else if r.Method == "DELETE" {
+			deleteCategory(w, r)
+		}
+	})
+
+	// /api/categories
+	http.HandleFunc("/api/categories", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == "GET" {
+			listCategories(w, r)
+		} else if r.Method == "POST" {
+			createCategory(w, r)
+		}
+	})
+
 	// /health
 	http.HandleFunc("/health", healthHandler)
 }
