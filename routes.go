@@ -1,6 +1,10 @@
 package main
 
-import "net/http"
+import (
+	"net/http"
+
+	httpSwagger "github.com/swaggo/http-swagger/v2"
+)
 
 func healthHandler(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
@@ -8,6 +12,8 @@ func healthHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func registerRoutes() {
+	http.HandleFunc("/swagger/", httpSwagger.WrapHandler)
+
 	// /api/produk/{id}
 	http.HandleFunc("/api/produk/", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method == "GET" {

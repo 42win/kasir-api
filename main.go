@@ -4,7 +4,14 @@ import (
 	"fmt"
 	"net/http"
 	"os"
+
+	_ "kasir-api/docs" // ✅ swagger docs (hasil swag init)
 )
+
+// @title           Kasir API
+// @version         1.0
+// @description     API latihan untuk produk dan kategori
+// @BasePath        /
 
 func main() {
 	registerRoutes()
