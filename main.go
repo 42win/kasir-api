@@ -2,15 +2,17 @@ package main
 
 import (
 	"encoding/json"
-	"net/http"
 	"fmt"
+	"net/http"
+	"strconv"
+	"strings"
 )
 
 type Produk struct {
-	ID int `json:"id"`
-	Nama string `json:"nama"`
-	Harga int `json:"harga"`
-	Stok int `json:"stok"`
+	ID    int    `json:"id"`
+	Nama  string `json:"nama"`
+	Harga int    `json:"harga"`
+	Stok  int    `json:"stok"`
 }
 
 var produk = []Produk{
@@ -18,45 +20,64 @@ var produk = []Produk{
 	{ID: 2, Nama: "Vitacimin", Harga: 1000, Stok: 40},
 }
 
-func main(){
+func main() {
+	// GET localhost:9090/api/produk/{id}
+	http.HandleFunc("/api/produk/", func(w http.ResponseWriter, r *http.Request) {
+		idStr := strings.TrimPrefix(r.URL.Path, "/api/produk/")
+		id, err := strconv.Atoi(idStr)
+		if err != nil {
+			http.Error(w, "Invalid Produk ID", http.StatusBadRequest)
+			return
+		}
+
+		for _, p := range produk {
+			if p.ID == id {
+				w.Header().Set("Content-Type", "application/json")
+				json.NewEncoder(w).Encode(p)
+				return
+			}
+		}
+
+		http.Error(w, "Produk belum ada", http.StatusNotFound)
+	})
+
 	// GET localhost:9090/api/produk
 	// POST localhost:9090/api/produk
-	http.HandleFunc("/api/produk", func(w http.ResponseWriter, r *http.Request){
+	http.HandleFunc("/api/produk", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method == "GET" {
 			w.Header().Set("Content-Type", "application/json")
 			json.NewEncoder(w).Encode(produk)
 		} else if r.Method == "POST" {
 			// baca data dari request
-			var produkBaru Produk 
-			if err := json.NewDecoder(r.Body).Decode(&produkBaru); 
-			err != nil {
+			var produkBaru Produk
+			if err := json.NewDecoder(r.Body).Decode(&produkBaru); err != nil {
 				http.Error(w, fmt.Sprintf("Invalid request: %v", err), http.StatusBadRequest)
 				return
 			}
-			
+
 			// input data kedalam variabel produk
 			produkBaru.ID = len(produk) + 1
 			produk = append(produk, produkBaru)
-			
+
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusCreated) //201
 			json.NewEncoder(w).Encode(produkBaru)
 		}
-		
+
 	})
 
 	//localhost:9090/health
-	http.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request){
+	http.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(map[string]string{
-			"status": "OK",
+			"status":  "OK",
 			"message": "API Running",
 		})
 	})
 
 	fmt.Println("Server running di localhost:9090")
 	err := http.ListenAndServe(":9090", nil)
-	if err != nil{
+	if err != nil {
 		fmt.Println("Gagal running server")
 	}
 }

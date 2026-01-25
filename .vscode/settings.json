@@ -1,0 +1,11 @@
+{
+  "[go]": {
+    "editor.defaultFormatter": "golang.go",
+    "editor.formatOnSave": true
+  },
+  "go.useLanguageServer": true,
+  "go.formatTool": "goimports",
+  "editor.codeActionsOnSave": {
+    "source.organizeImports": "explicit"
+  }
+}
