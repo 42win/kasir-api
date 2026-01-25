@@ -18,6 +18,7 @@ type Produk struct {
 var produk = []Produk{
 	{ID: 1, Nama: "Indomie Goreng", Harga: 3500, Stok: 10},
 	{ID: 2, Nama: "Vitacimin", Harga: 1000, Stok: 40},
+	{ID: 3, Nama: "kecap", Harga: 1000, Stok: 10},
 }
 
 func getProdukByID(w http.ResponseWriter, r *http.Request) {
@@ -73,6 +74,33 @@ func updateProduk(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+func deleteProduk(w http.ResponseWriter, r *http.Request) {
+	//get id
+	idStr := strings.TrimPrefix(r.URL.Path, "/api/produk/")
+
+	//conversi id int
+	id, err := strconv.Atoi(idStr)
+	if err != nil {
+		http.Error(w, "Invalid Produk ID", http.StatusBadRequest)
+		return
+	}
+
+	//loop produk cari ID, dapat index yg mau dihapus
+	for i, p := range produk {
+		if p.ID == id {
+			//bikin slice baru dengan data sebelum dan sesudah index
+			produk = append(produk[:i], produk[i+1:]...)
+			w.Header().Set("Content-Type", "application/json")
+			json.NewEncoder(w).Encode(map[string]string{
+				"message": "sukses delete",
+			})
+			return
+		}
+	}
+
+	http.Error(w, "Produk Belum Ada", http.StatusNotFound)
+}
+
 func main() {
 	// GET localhost:9090/api/produk/{id}
 	// PUT localhost:9090/api/produk/{id}
@@ -81,6 +109,8 @@ func main() {
 			getProdukByID(w, r)
 		} else if r.Method == "PUT" {
 			updateProduk(w, r)
+		} else if r.Method == "DELETE" {
+			deleteProduk(w, r)
 		}
 	})
 
