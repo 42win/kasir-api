@@ -56,9 +56,10 @@ func main() {
 	ProductService := services.NewProductService(productRepo)
 	ProductHandler := handlers.NewProductHandler(ProductService)
 
-	// routes
+	// setup routes
 	// registerRoutes()
 	http.HandleFunc("/api/produk", ProductHandler.HandleProducts)
+	http.HandleFunc("/api/produk/", ProductHandler.HandleProductByID)
 
 	addr := "0.0.0.0:" + config.Port
 

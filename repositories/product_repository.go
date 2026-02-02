@@ -4,6 +4,7 @@ package repositories
 
 import (
 	"database/sql"
+	"errors"
 	"kasir-api/models"
 )
 
@@ -49,4 +50,20 @@ func (repo *ProductRepository) Create(product *models.Product) error {
 	query := "INSERT INTO products (name, price, stock) VALUES ($1, $2, $3) RETURNING id"
 	err := repo.db.QueryRow(query, product.Name, product.Price, product.Stock).Scan(&product.ID)
 	return err
+}
+
+// GetByID - ambil produk by ID
+func (repo *ProductRepository) GetByID(id int) (*models.Product, error) {
+	query := "SELECT id, name, price, stock FROM products WHERE id = $1"
+
+	var p models.Product
+	err := repo.db.QueryRow(query, id).Scan(&p.ID, &p.Name, &p.Price, &p.Stock)
+	if err == sql.ErrNoRows {
+		return nil, errors.New("produk tidak ditemukan")
+	}
+	if err != nil {
+		return nil, err
+	}
+
+	return &p, nil
 }
