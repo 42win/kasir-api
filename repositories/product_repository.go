@@ -86,3 +86,21 @@ func (repo *ProductRepository) Update(product *models.Product) error {
 
 	return nil
 }
+
+func (repo *ProductRepository) Delete(id int) error {
+	query := "DELETE FROM products WHERE id = $1"
+	result, err := repo.db.Exec(query, id)
+	if err != nil {
+		return err
+	}
+	rows, err := result.RowsAffected()
+	if err != nil {
+		return err
+	}
+
+	if rows == 0 {
+		return errors.New("produk tidak ditemukan")
+	}
+
+	return err
+}

@@ -33,3 +33,7 @@ func (s *ProductService) GetByID(id int) (*models.Product, error) {
 func (s *ProductService) Update(product *models.Product) error {
 	return s.repo.Update(product)
 }
+
+func (s *ProductService) Delete(id int) error {
+	return s.repo.Delete(id)
+}
