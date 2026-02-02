@@ -44,3 +44,9 @@ func (repo *ProductRepository) GetAll() ([]models.Product, error) {
 
 	return products, nil
 }
+
+func (repo *ProductRepository) Create(product *models.Product) error {
+	query := "INSERT INTO products (name, price, stock) VALUES ($1, $2, $3) RETURNING id"
+	err := repo.db.QueryRow(query, product.Name, product.Price, product.Stock).Scan(&product.ID)
+	return err
+}
