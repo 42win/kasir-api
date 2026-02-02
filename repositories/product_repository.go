@@ -1,6 +1,11 @@
+// repositories: data access. Query DB / panggil external service, mapping hasil ke struct, tanpa logika bisnis.
+
 package repositories
 
-import "database/sql"
+import (
+	"database/sql"
+	"kasir-api/models"
+)
 
 // komunikasi :
 // - database
@@ -17,4 +22,25 @@ type ProductRepository struct {
 // supaya dia bisa ambil/nyimpen data produk.
 func NewProductRepository(db *sql.DB) *ProductRepository {
 	return &ProductRepository{db: db}
+}
+
+func (repo *ProductRepository) GetAll() ([]models.Product, error) {
+	query := "SELECT id, name, price, stock FROM products"
+	rows, err := repo.db.Query(query)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	products := make([]models.Product, 0)
+	for rows.Next() {
+		var p models.Product
+		err := rows.Scan(&p.ID, &p.Name, &p.Price, &p.Stock)
+		if err != nil {
+			return nil, err
+		}
+		products = append(products, p)
+	}
+
+	return products, nil
 }

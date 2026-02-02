@@ -9,6 +9,9 @@ import (
 
 	"kasir-api/database" // nama_project/nama_folder
 	_ "kasir-api/docs"   // ✅ swagger docs (hasil swag init)
+	"kasir-api/handlers"
+	"kasir-api/repositories"
+	"kasir-api/services"
 
 	"github.com/spf13/viper"
 )
@@ -41,8 +44,6 @@ func main() {
 		DBConn: viper.GetString("DB_CONN"),
 	}
 
-	println(config.DBConn)
-
 	// Setup database
 	db, err := database.InitDB(config.DBConn)
 	if err != nil {
@@ -50,7 +51,14 @@ func main() {
 	}
 	defer db.Close()
 
-	registerRoutes()
+	// perkenalan handler, service, repo
+	productRepo := repositories.NewProductRepository(db)
+	ProductService := services.NewProductService(productRepo)
+	ProductHandler := handlers.NewProductHandler(ProductService)
+
+	// routes
+	// registerRoutes()
+	http.HandleFunc("/api/produk", ProductHandler.HandleProducts)
 
 	addr := "0.0.0.0:" + config.Port
 

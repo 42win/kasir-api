@@ -1,6 +1,11 @@
+// services: business logic. Aturan/proses aplikasi, koordinasi repo, tanpa detail HTTP.
+
 package services
 
-import "kasir-api/repositories"
+import (
+	"kasir-api/models"
+	"kasir-api/repositories"
+)
 
 type ProductService struct {
 	// service/koki berhubungan dengan repo/anak gudang untuk ambil/simpan data ke database
@@ -11,4 +16,8 @@ type ProductService struct {
 // supaya koki bisa minta data/bahan kapan pun diperlukan.
 func NewProductService(repo *repositories.ProductRepository) *ProductService {
 	return &ProductService{repo: repo}
+}
+
+func (s *ProductService) GetAll() ([]models.Product, error) {
+	return s.repo.GetAll()
 }
