@@ -18,6 +18,17 @@ definitions:
       stok:
         type: integer
     type: object
+  models.Product:
+    properties:
+      id:
+        type: integer
+      name:
+        type: string
+      price:
+        type: integer
+      stock:
+        type: integer
+    type: object
 info:
   contact: {}
   description: API latihan untuk produk dan kategori
