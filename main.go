@@ -2,11 +2,13 @@ package main
 
 import (
 	"fmt"
+	"log"
 	"net/http"
 	"os"
 	"strings"
 
-	_ "kasir-api/docs" // ✅ swagger docs (hasil swag init)
+	"kasir-api/database" // nama_project/nama_folder
+	_ "kasir-api/docs"   // ✅ swagger docs (hasil swag init)
 
 	"github.com/spf13/viper"
 )
@@ -17,7 +19,8 @@ import (
 // @BasePath        /
 
 type Config struct {
-	Port string `mapstructure:"PORT"`
+	Port   string `mapstructure:"PORT"`
+	DBConn string `mapstructure:"DB_CONN"`
 }
 
 func main() {
@@ -34,8 +37,18 @@ func main() {
 
 	// 3. ambil config kita dari viper
 	config := Config{
-		Port: viper.GetString("PORT"),
+		Port:   viper.GetString("PORT"),
+		DBConn: viper.GetString("DB_CONN"),
 	}
+
+	println(config.DBConn)
+
+	// Setup database
+	db, err := database.InitDB(config.DBConn)
+	if err != nil {
+		log.Fatal("Failed to initialize database:", err)
+	}
+	defer db.Close()
 
 	registerRoutes()
 

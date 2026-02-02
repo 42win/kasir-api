@@ -3,6 +3,7 @@ module kasir-api
 go 1.24.0
 
 require (
+	github.com/lib/pq v1.10.0
 	github.com/spf13/viper v1.21.0
 	github.com/swaggo/http-swagger/v2 v2.0.2
 	github.com/swaggo/swag v1.16.6
