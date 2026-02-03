@@ -44,6 +44,17 @@ func main() {
 		DBConn: viper.GetString("DB_CONN"),
 	}
 
+	// debuging
+	log.Printf("PORT=%q", config.Port)
+	log.Printf("DB_CONN len=%d", len(config.DBConn))
+	log.Printf("DB_CONN head=%q", func() string {
+		s := config.DBConn
+		if len(s) > 40 {
+			s = s[:40]
+		}
+		return s
+	}())
+
 	// Setup database
 	db, err := database.InitDB(config.DBConn)
 	if err != nil {
