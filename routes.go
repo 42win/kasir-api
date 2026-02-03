@@ -13,7 +13,7 @@ func healthHandler(w http.ResponseWriter, r *http.Request) {
 	w.Write([]byte(`{"status":"OK","message":"API Running"}`))
 }
 
-func registerRoutes(productHandler *handlers.ProductHandler) {
+func registerRoutes(productHandler *handlers.ProductHandler, categoryHandler *handlers.CategoryHandler) {
 	// health
 	http.HandleFunc("/health", healthHandler)
 
@@ -23,4 +23,8 @@ func registerRoutes(productHandler *handlers.ProductHandler) {
 	// products
 	http.HandleFunc("/api/produk", productHandler.HandleProducts)
 	http.HandleFunc("/api/produk/", productHandler.HandleProductByID)
+
+	// categories
+	http.HandleFunc("/api/categories", categoryHandler.HandleCategories)
+	http.HandleFunc("/api/categories/", categoryHandler.HandleCategoryByID)
 }

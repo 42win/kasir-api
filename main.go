@@ -56,8 +56,12 @@ func main() {
 	ProductService := services.NewProductService(productRepo)
 	ProductHandler := handlers.NewProductHandler(ProductService)
 
+	categoryRepo := repositories.NewCategoryRepository(db)
+	categoryService := services.NewCategoryService(categoryRepo)
+	categoryHandler := handlers.NewCategoryHandler(categoryService)
+
 	// setup routes
-	registerRoutes(ProductHandler)
+	registerRoutes(ProductHandler, categoryHandler)
 
 	addr := "0.0.0.0:" + config.Port
 

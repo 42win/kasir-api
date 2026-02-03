@@ -4,8 +4,6 @@ package handlers
 import (
 	"encoding/json"
 	"net/http"
-	"strconv"
-	"strings"
 
 	"kasir-api/models"
 	"kasir-api/services"
@@ -203,10 +201,4 @@ func (h *ProductHandler) Delete(w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("Content-Type", "application/json")
 	_ = json.NewEncoder(w).Encode(map[string]string{"message": "sukses delete"})
-}
-
-func parseIDFromPath(path, prefix string) (int, error) {
-	idStr := strings.TrimPrefix(path, prefix)
-	idStr = strings.TrimSuffix(idStr, "/")
-	return strconv.Atoi(idStr)
 }

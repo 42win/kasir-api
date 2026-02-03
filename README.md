@@ -68,6 +68,7 @@ export PATH="$PATH:$(go env GOPATH)/bin"
 Generate:
 ```bash
 swag init
+#swag init -g main.go --parseDependency --parseInternal
 ```
 
 Hasilnya akan membuat folder:

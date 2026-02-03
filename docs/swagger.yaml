@@ -18,6 +18,13 @@ definitions:
       stok:
         type: integer
     type: object
+  models.Category:
+    properties:
+      id:
+        type: integer
+      name:
+        type: string
+    type: object
   models.Product:
     properties:
       id:
